@@ -1,0 +1,16 @@
+{
+  "name": "Pastisseria Pons - Comanda Online",
+  "short_name": "Pons Comanda",
+  "description": "Sistema de comandes online de Pastisseria Pons - Des de 1958",
+  "start_url": "/comanda.html",
+  "display": "standalone",
+  "background_color": "#FFF8E7",
+  "theme_color": "#722F37",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

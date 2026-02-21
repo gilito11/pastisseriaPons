@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pastisseria Pons - Panell de Gestió</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        burgundy: {
+                            50: '#fdf2f3',
+                            100: '#fce7e9',
+                            200: '#f9d0d4',
+                            300: '#f4a9b0',
+                            400: '#ec7a85',
+                            500: '#df4d5e',
+                            600: '#c92d44',
+                            700: '#a82238',
+                            800: '#8c1f33',
+                            900: '#722F37',
+                            950: '#420c16',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #print-production, #print-production * { visibility: visible; }
+            #print-production {
+                position: absolute; left: 0; top: 0; width: 100%;
+                background: white; padding: 2rem;
+            }
+            #print-production h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+            #print-production table { width: 100%; border-collapse: collapse; }
+            #print-production th, #print-production td {
+                border: 1px solid #ccc; padding: 6px 10px; text-align: left; font-size: 0.85rem;
+            }
+            #print-production th { background: #f3f4f6; font-weight: 600; }
+            .print-header { display: block !important; margin-bottom: 1rem; }
+        }
+        .toast-enter { animation: slideIn 0.3s ease-out; }
+        .toast-exit { animation: slideOut 0.3s ease-in forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        .status-badge { cursor: pointer; transition: all 0.15s ease; user-select: none; }
+        .status-badge:hover { transform: scale(1.05); filter: brightness(0.95); }
+        .status-badge:active { transform: scale(0.97); }
+        .order-row:hover { background-color: #f9fafb; }
+        .tab-active { border-bottom: 3px solid #722F37; color: #722F37; font-weight: 600; }
+        .tab-inactive { border-bottom: 3px solid transparent; color: #6b7280; }
+        .tab-inactive:hover { color: #374151; border-bottom-color: #d1d5db; }
+        input[type="password"]::-ms-reveal { display: none; }
+        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #722F37; transition: all 0.15s; }
+        .pin-dot.filled { background-color: #722F37; }
+        .expand-icon { transition: transform 0.2s ease; }
+        .expand-icon.open { transform: rotate(180deg); }
+        .detail-row { overflow: hidden; transition: max-height 0.25s ease; max-height: 0; }
+        .detail-row.open { max-height: 500px; }
+        .notification-pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen">
+
+<!-- Toast container -->
+<div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-200">
+    <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm mx-4">
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-burgundy-900 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <h1 class="text-xl font-bold text-gray-900">Pastisseria Pons</h1>
+            <p class="text-gray-500 text-sm mt-1">Panell de Gestió</p>
+        </div>
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-3 text-center">Introdueix el PIN</label>
+            <div class="flex justify-center gap-3 mb-4" id="pin-dots">
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+            </div>
+            <input type="password" id="pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*"
+                   class="w-full text-center text-2xl tracking-[0.5em] px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-burgundy-900 focus:border-burgundy-900 outline-none"
+                   placeholder="----" autofocus>
+            <p id="pin-error" class="text-red-500 text-sm text-center mt-2 hidden">PIN incorrecte</p>
+        </div>
+        <button onclick="attemptLogin()" class="w-full bg-burgundy-900 text-white py-3 rounded-xl font-semibold hover:bg-burgundy-800 transition-colors">
+            Accedir
+        </button>
+    </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="dashboard" class="hidden">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-burgundy-900 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900 leading-tight">Pastisseria Pons</h1>
+                        <p class="text-xs text-gray-500">Panell de Gestió</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="text-sm text-gray-600 font-medium bg-gray-50 px-3 py-1.5 rounded-lg" id="current-date"></div>
+
+                    <!-- Sound toggle -->
+                    <button id="sound-toggle" onclick="toggleSound()" class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors" title="Notificacions sonores">
+                        <svg id="sound-on-icon" class="w-5 h-5 text-gray-600 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M6.5 8.5H3v7h3.5l5 5V3.5l-5 5z"/>
+                        </svg>
+                        <svg id="sound-off-icon" class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707A1 1 0 0112 5v14a1 1 0 01-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                        </svg>
+                    </button>
+
+                    <button onclick="logout()" class="text-sm text-burgundy-900 hover:text-burgundy-800 font-medium bg-burgundy-50 px-3 py-1.5 rounded-lg hover:bg-burgundy-100 transition-colors">
+                        Tancar sessió
+                    </button>
+                </div>
+            </div>
+            <!-- Filters -->
+            <div class="flex flex-wrap items-center gap-3 mt-3 pt-3 border-t border-gray-100">
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Botiga:</label>
+                    <select id="filter-location" onchange="renderDashboard()" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-burgundy-900 focus:border-burgundy-900 outline-none bg-white">
+                        <option value="all">Totes</option>
+                        <option value="Príncep de Viana 75">Príncep de Viana 75</option>
+                        <option value="Prat de la Riba 91">Prat de la Riba 91</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Data:</label>
+                    <input type="date" id="filter-date" onchange="renderDashboard()" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-burgundy-900 focus:border-burgundy-900 outline-none bg-white">
+                </div>
+                <button onclick="exportCSV()" class="ml-auto text-sm text-gray-600 hover:text-gray-900 font-medium flex items-center gap-1.5 bg-gray-50 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Exportar CSV
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Comandes avui</p>
+                <p class="text-3xl font-bold text-gray-900 mt-1" id="stat-total">0</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Pendents</p>
+                <p class="text-3xl font-bold text-amber-600 mt-1" id="stat-pending">0</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Preparades</p>
+                <p class="text-3xl font-bold text-green-600 mt-1" id="stat-ready">0</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Facturació estimada</p>
+                <p class="text-3xl font-bold text-burgundy-900 mt-1" id="stat-revenue">0 &euro;</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex border-b border-gray-200 mb-6 gap-1">
+            <button id="tab-orders" onclick="switchTab('orders')" class="px-4 py-3 text-sm font-medium tab-active transition-colors">
+                Comandes
+            </button>
+            <button id="tab-production" onclick="switchTab('production')" class="px-4 py-3 text-sm font-medium tab-inactive transition-colors">
+                Resum de Producció
+            </button>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="panel-orders">
+            <!-- Desktop table -->
+            <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <table class="w-full">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200">
+                            <th class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide px-4 py-3">Ref.</th>
+                            <th class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide px-4 py-3">Client</th>
+                            <th class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide px-4 py-3">Botiga</th>
+                            <th class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide px-4 py-3">Recollida</th>
+                            <th class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide px-4 py-3">Total</th>
+                            <th class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide px-4 py-3">Estat</th>
+                            <th class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide px-4 py-3">Creada</th>
+                            <th class="px-4 py-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table-body" class="divide-y divide-gray-100">
+                    </tbody>
+                </table>
+                <div id="no-orders-desktop" class="hidden text-center py-12 text-gray-400">
+                    <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    <p class="font-medium">Cap comanda per aquesta data</p>
+                </div>
+            </div>
+            <!-- Mobile cards -->
+            <div id="orders-mobile" class="md:hidden space-y-3"></div>
+            <div id="no-orders-mobile" class="md:hidden hidden text-center py-12 text-gray-400">
+                <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <p class="font-medium">Cap comanda per aquesta data</p>
+            </div>
+        </div>
+
+        <!-- Production Tab -->
+        <div id="panel-production" class="hidden">
+            <div id="print-production">
+                <div class="print-header hidden text-center">
+                    <h2 class="text-xl font-bold">Pastisseria Pons - Resum de Producció</h2>
+                    <p id="print-date-label" class="text-sm text-gray-600"></p>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <h2 class="text-xl font-bold text-gray-900">Resum de Producció</h2>
+                    <button onclick="printProduction()" class="inline-flex items-center gap-2 bg-burgundy-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-burgundy-800 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        Imprimir
+                    </button>
+                </div>
+                <div id="production-content" class="space-y-4"></div>
+                <div id="no-production" class="hidden text-center py-12 text-gray-400">
+                    <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <p class="font-medium">Cap producte per produir en aquesta data</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+// --- Constants ---
+const CORRECT_PIN = '1958';
+const STORAGE_KEY = 'pastisseriaPons_orders';
+const AUTH_KEY = 'pastisseriaPons_auth';
+const SOUND_KEY = 'pastisseriaPons_sound';
+const STATUSES = ['Pendent', 'En preparació', 'Preparada', 'Recollida'];
+const STATUS_COLORS = {
+    'Pendent': { bg: 'bg-amber-100', text: 'text-amber-800', border: 'border-amber-200' },
+    'En preparació': { bg: 'bg-blue-100', text: 'text-blue-800', border: 'border-blue-200' },
+    'Preparada': { bg: 'bg-green-100', text: 'text-green-800', border: 'border-green-200' },
+    'Recollida': { bg: 'bg-gray-100', text: 'text-gray-600', border: 'border-gray-200' },
+};
+
+const CATEGORIES = {
+    'Pastissos': ['Pastís de xocolata', 'Pastís de maduixa', 'Pastís de nata', 'Pastís de fruita'],
+    'Coques': ['Coca de recapte', 'Coca de llardons', 'Coca de vidre', 'Coca de Sant Joan'],
+    'Brioixeria': ['Cristines', 'Croissant', 'Ensaïmada', 'Pa de pessic'],
+    'Pa': ['Pa de pagès', 'Pa integral', 'Pa de motlle', 'Barra de pa'],
+    'Altres': []
+};
+
+let soundEnabled = false;
+let lastOrderCount = 0;
+let audioCtx = null;
+
+// --- Demo data ---
+function getToday() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function getTomorrow() {
+    const d = new Date();
+    d.setDate(d.getDate()+1);
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function generateDemoOrders() {
+    const today = getToday();
+    const tomorrow = getTomorrow();
+    return [
+        {
+            id: 'PP-' + today.replace(/-/g,'').slice(2) + '-001',
+            customerName: 'Maria Puig',
+            customerPhone: '673 412 589',
+            customerEmail: 'maria.puig@gmail.com',
+            pickupLocation: 'Príncep de Viana 75',
+            pickupDate: today,
+            pickupSlot: 'Matí',
+            items: [
+                { name: 'Cristines', variant: 'unitat', quantity: 12, price: 1.80 },
+                { name: 'Coca de recapte', variant: 'gran', quantity: 2, price: 14.50 },
+            ],
+            notes: 'Si us plau, les cristines amb sucre per sobre.',
+            status: 'Pendent',
+            createdAt: new Date(new Date().setHours(7, 23)).toISOString(),
+        },
+        {
+            id: 'PP-' + today.replace(/-/g,'').slice(2) + '-002',
+            customerName: 'Josep Solé',
+            customerPhone: '612 887 334',
+            customerEmail: '',
+            pickupLocation: 'Prat de la Riba 91',
+            pickupDate: today,
+            pickupSlot: 'Tarda',
+            items: [
+                { name: 'Pastís de xocolata', variant: 'gran (10 racions)', quantity: 1, price: 28.00 },
+                { name: 'Croissant', variant: 'unitat', quantity: 6, price: 1.50 },
+            ],
+            notes: 'És per un aniversari. Podeu escriure "Bon aniversari Jordi"?',
+            status: 'En preparació',
+            createdAt: new Date(new Date().setHours(8, 45)).toISOString(),
+        },
+        {
+            id: 'PP-' + today.replace(/-/g,'').slice(2) + '-003',
+            customerName: 'Anna Martí',
+            customerPhone: '687 221 903',
+            customerEmail: 'annamarti@hotmail.com',
+            pickupLocation: 'Príncep de Viana 75',
+            pickupDate: today,
+            pickupSlot: 'Matí',
+            items: [
+                { name: 'Pa de pagès', variant: '1 kg', quantity: 2, price: 4.20 },
+                { name: 'Ensaïmada', variant: 'unitat', quantity: 4, price: 2.50 },
+                { name: 'Cristines', variant: 'unitat', quantity: 6, price: 1.80 },
+            ],
+            notes: '',
+            status: 'Preparada',
+            createdAt: new Date(new Date().setHours(6, 12)).toISOString(),
+        },
+        {
+            id: 'PP-' + today.replace(/-/g,'').slice(2) + '-004',
+            customerName: 'Pere Camps',
+            customerPhone: '654 332 178',
+            customerEmail: '',
+            pickupLocation: 'Prat de la Riba 91',
+            pickupDate: today,
+            pickupSlot: 'Matí',
+            items: [
+                { name: 'Coca de recapte', variant: 'gran', quantity: 3, price: 14.50 },
+                { name: 'Coca de recapte', variant: 'mitjana', quantity: 1, price: 9.50 },
+                { name: 'Pa integral', variant: '500 g', quantity: 1, price: 3.80 },
+            ],
+            notes: 'Sense olives a les coques, si us plau.',
+            status: 'Pendent',
+            createdAt: new Date(new Date().setHours(9, 30)).toISOString(),
+        },
+        {
+            id: 'PP-' + today.replace(/-/g,'').slice(2) + '-005',
+            customerName: 'Montse Roca',
+            customerPhone: '699 554 821',
+            customerEmail: 'montse.roca@lleida.cat',
+            pickupLocation: 'Príncep de Viana 75',
+            pickupDate: today,
+            pickupSlot: 'Tarda',
+            items: [
+                { name: 'Pastís de maduixa', variant: 'mitjà (6 racions)', quantity: 1, price: 22.00 },
+            ],
+            notes: '',
+            status: 'Pendent',
+            createdAt: new Date(new Date().setHours(10, 5)).toISOString(),
+        },
+        {
+            id: 'PP-' + tomorrow.replace(/-/g,'').slice(2) + '-001',
+            customerName: 'Lluís Font',
+            customerPhone: '678 990 112',
+            customerEmail: 'lluis.font@gmail.com',
+            pickupLocation: 'Príncep de Viana 75',
+            pickupDate: tomorrow,
+            pickupSlot: 'Matí',
+            items: [
+                { name: 'Cristines', variant: 'unitat', quantity: 24, price: 1.80 },
+                { name: 'Croissant', variant: 'unitat', quantity: 12, price: 1.50 },
+                { name: 'Pa de pessic', variant: 'unitat', quantity: 2, price: 12.00 },
+                { name: 'Coca de llardons', variant: 'gran', quantity: 1, price: 13.00 },
+            ],
+            notes: 'Comanda per a un esmorzar d\'empresa. Necessitem factura.',
+            status: 'Pendent',
+            createdAt: new Date(new Date().setHours(11, 20)).toISOString(),
+        },
+    ];
+}
+
+function loadOrders() {
+    let orders = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (orders.length === 0) {
+        orders = generateDemoOrders();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
+    return orders;
+}
+
+function saveOrders(orders) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+}
+
+// --- Auth ---
+function checkAuth() {
+    if (localStorage.getItem(AUTH_KEY) === 'true') {
+        showDashboard();
+    }
+}
+
+function attemptLogin() {
+    const pin = document.getElementById('pin-input').value;
+    if (pin === CORRECT_PIN) {
+        localStorage.setItem(AUTH_KEY, 'true');
+        showDashboard();
+    } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+        document.getElementById('pin-input').value = '';
+        updatePinDots(0);
+        document.getElementById('pin-input').focus();
+        setTimeout(() => document.getElementById('pin-error').classList.add('hidden'), 2500);
+    }
+}
+
+function logout() {
+    localStorage.removeItem(AUTH_KEY);
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('pin-input').value = '';
+    updatePinDots(0);
+}
+
+function showDashboard() {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('dashboard').classList.remove('hidden');
+    document.getElementById('filter-date').value = getToday();
+    soundEnabled = localStorage.getItem(SOUND_KEY) === 'true';
+    updateSoundIcon();
+    renderDashboard();
+    const orders = loadOrders();
+    lastOrderCount = orders.length;
+}
+
+// --- PIN dots ---
+function updatePinDots(count) {
+    const dots = document.querySelectorAll('.pin-dot');
+    dots.forEach((dot, i) => {
+        if (i < count) dot.classList.add('filled');
+        else dot.classList.remove('filled');
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const pinInput = document.getElementById('pin-input');
+    pinInput.addEventListener('input', () => {
+        updatePinDots(pinInput.value.length);
+        if (pinInput.value.length === 4) {
+            setTimeout(() => attemptLogin(), 150);
+        }
+    });
+    pinInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') attemptLogin();
+    });
+    checkAuth();
+
+    // Update date display
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const dateStr = now.toLocaleDateString('ca-ES', options);
+    document.getElementById('current-date').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+});
+
+// --- Sound ---
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem(SOUND_KEY, soundEnabled);
+    updateSoundIcon();
+    showToast(soundEnabled ? 'Notificacions sonores activades' : 'Notificacions sonores desactivades', 'info');
+}
+
+function updateSoundIcon() {
+    document.getElementById('sound-on-icon').classList.toggle('hidden', !soundEnabled);
+    document.getElementById('sound-off-icon').classList.toggle('hidden', soundEnabled);
+}
+
+function playNotificationSound() {
+    if (!soundEnabled) return;
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(1100, audioCtx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.4);
+    } catch (e) {}
+}
+
+// --- Tabs ---
+function switchTab(tab) {
+    document.getElementById('tab-orders').className = 'px-4 py-3 text-sm font-medium transition-colors ' + (tab === 'orders' ? 'tab-active' : 'tab-inactive');
+    document.getElementById('tab-production').className = 'px-4 py-3 text-sm font-medium transition-colors ' + (tab === 'production' ? 'tab-active' : 'tab-inactive');
+    document.getElementById('panel-orders').classList.toggle('hidden', tab !== 'orders');
+    document.getElementById('panel-production').classList.toggle('hidden', tab !== 'production');
+}
+
+// --- Render ---
+function getFilteredOrders() {
+    const orders = loadOrders();
+    const dateFilter = document.getElementById('filter-date').value;
+    const locFilter = document.getElementById('filter-location').value;
+
+    return orders.filter(o => {
+        if (o.pickupDate !== dateFilter) return false;
+        if (locFilter !== 'all' && o.pickupLocation !== locFilter) return false;
+        return true;
+    }).sort((a, b) => {
+        const slotOrder = { 'Matí': 0, 'Tarda': 1 };
+        const sa = slotOrder[a.pickupSlot] ?? 2;
+        const sb = slotOrder[b.pickupSlot] ?? 2;
+        if (sa !== sb) return sa - sb;
+        return new Date(a.createdAt) - new Date(b.createdAt);
+    });
+}
+
+function getOrderTotal(order) {
+    return order.items.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+}
+
+function formatTime(isoStr) {
+    const d = new Date(isoStr);
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+function formatPhone(phone) {
+    return phone.replace(/\s/g, '');
+}
+
+function renderDashboard() {
+    const filtered = getFilteredOrders();
+
+    // Stats - always use today for stats regardless of filter
+    const allOrders = loadOrders();
+    const todayOrders = allOrders.filter(o => o.pickupDate === getToday());
+    const totalToday = todayOrders.length;
+    const pendingToday = todayOrders.filter(o => o.status === 'Pendent' || o.status === 'En preparació').length;
+    const readyToday = todayOrders.filter(o => o.status === 'Preparada').length;
+    const revenueToday = todayOrders.reduce((s, o) => s + getOrderTotal(o), 0);
+
+    document.getElementById('stat-total').textContent = totalToday;
+    document.getElementById('stat-pending').textContent = pendingToday;
+    document.getElementById('stat-ready').textContent = readyToday;
+    document.getElementById('stat-revenue').innerHTML = revenueToday.toFixed(2) + ' &euro;';
+
+    renderOrdersTable(filtered);
+    renderOrdersMobile(filtered);
+    renderProduction(filtered);
+}
+
+function renderOrdersTable(orders) {
+    const tbody = document.getElementById('orders-table-body');
+    const noOrders = document.getElementById('no-orders-desktop');
+
+    if (orders.length === 0) {
+        tbody.innerHTML = '';
+        noOrders.classList.remove('hidden');
+        return;
+    }
+    noOrders.classList.add('hidden');
+
+    tbody.innerHTML = orders.map((order, idx) => {
+        const total = getOrderTotal(order);
+        const sc = STATUS_COLORS[order.status];
+        const phoneClean = formatPhone(order.customerPhone);
+        const waLink = `https://wa.me/34${phoneClean}?text=${encodeURIComponent('Hola ' + order.customerName.split(' ')[0] + ', la seva comanda ' + order.id + ' de Pastisseria Pons està preparada per recollir. Gràcies!')}`;
+
+        return `
+        <tr class="order-row">
+            <td class="px-4 py-3 text-sm font-mono font-semibold text-burgundy-900">${order.id}</td>
+            <td class="px-4 py-3">
+                <div class="text-sm font-medium text-gray-900">${order.customerName}</div>
+                <div class="flex items-center gap-2 mt-0.5">
+                    <a href="tel:${phoneClean}" class="text-xs text-blue-600 hover:underline">${order.customerPhone}</a>
+                    <a href="${waLink}" target="_blank" class="text-green-600 hover:text-green-700" title="WhatsApp">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    </a>
+                </div>
+            </td>
+            <td class="px-4 py-3 text-sm text-gray-600">${order.pickupLocation}</td>
+            <td class="px-4 py-3">
+                <span class="text-sm font-medium ${order.pickupSlot === 'Matí' ? 'text-orange-600' : 'text-indigo-600'}">${order.pickupSlot}</span>
+            </td>
+            <td class="px-4 py-3 text-sm font-semibold text-gray-900">${total.toFixed(2)} &euro;</td>
+            <td class="px-4 py-3">
+                <span class="status-badge inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${sc.bg} ${sc.text} border ${sc.border}"
+                      onclick="cycleStatus('${order.id}')">${order.status}</span>
+            </td>
+            <td class="px-4 py-3 text-xs text-gray-400">${formatTime(order.createdAt)}</td>
+            <td class="px-4 py-3">
+                <button onclick="toggleDetail('detail-${idx}')" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-5 h-5 expand-icon" id="icon-detail-${idx}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="8" class="p-0">
+                <div class="detail-row" id="detail-${idx}">
+                    <div class="px-4 py-3 bg-gray-50 border-t border-gray-100">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Productes</h4>
+                                <ul class="space-y-1">
+                                    ${order.items.map(item => `
+                                        <li class="flex justify-between text-sm">
+                                            <span class="text-gray-700">${item.quantity}x ${item.name} <span class="text-gray-400">(${item.variant})</span></span>
+                                            <span class="text-gray-900 font-medium">${(item.quantity * item.price).toFixed(2)} &euro;</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                            ${order.notes ? `
+                            <div>
+                                <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Notes del client</h4>
+                                <p class="text-sm text-gray-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">${escapeHtml(order.notes)}</p>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        `;
+    }).join('');
+}
+
+function renderOrdersMobile(orders) {
+    const container = document.getElementById('orders-mobile');
+    const noOrders = document.getElementById('no-orders-mobile');
+
+    if (orders.length === 0) {
+        container.innerHTML = '';
+        noOrders.classList.remove('hidden');
+        return;
+    }
+    noOrders.classList.add('hidden');
+
+    container.innerHTML = orders.map(order => {
+        const total = getOrderTotal(order);
+        const sc = STATUS_COLORS[order.status];
+        const phoneClean = formatPhone(order.customerPhone);
+        const waLink = `https://wa.me/34${phoneClean}?text=${encodeURIComponent('Hola ' + order.customerName.split(' ')[0] + ', la seva comanda ' + order.id + ' de Pastisseria Pons està preparada per recollir. Gràcies!')}`;
+
+        return `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div class="flex items-start justify-between mb-3">
+                <div>
+                    <span class="text-sm font-mono font-semibold text-burgundy-900">${order.id}</span>
+                    <span class="ml-2 text-xs text-gray-400">${formatTime(order.createdAt)}</span>
+                </div>
+                <span class="status-badge inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${sc.bg} ${sc.text} border ${sc.border}"
+                      onclick="cycleStatus('${order.id}')">${order.status}</span>
+            </div>
+            <div class="mb-3">
+                <p class="font-medium text-gray-900">${order.customerName}</p>
+                <div class="flex items-center gap-2 mt-1">
+                    <a href="tel:${phoneClean}" class="text-xs text-blue-600 hover:underline">${order.customerPhone}</a>
+                    <a href="${waLink}" target="_blank" class="text-green-600 hover:text-green-700">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 text-sm text-gray-600 mb-3">
+                <span class="bg-gray-50 px-2 py-0.5 rounded text-xs">${order.pickupLocation}</span>
+                <span class="font-medium ${order.pickupSlot === 'Matí' ? 'text-orange-600' : 'text-indigo-600'}">${order.pickupSlot}</span>
+            </div>
+            <div class="border-t border-gray-100 pt-3">
+                <ul class="space-y-1 mb-2">
+                    ${order.items.map(item => `
+                        <li class="flex justify-between text-sm">
+                            <span class="text-gray-600">${item.quantity}x ${item.name} <span class="text-gray-400 text-xs">(${item.variant})</span></span>
+                            <span class="text-gray-900 font-medium">${(item.quantity * item.price).toFixed(2)} &euro;</span>
+                        </li>
+                    `).join('')}
+                </ul>
+                <div class="flex justify-between items-center pt-2 border-t border-gray-50">
+                    <span class="text-sm font-semibold text-gray-900">Total: ${total.toFixed(2)} &euro;</span>
+                </div>
+            </div>
+            ${order.notes ? `
+            <div class="mt-3 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+                <p class="text-xs text-amber-800">${escapeHtml(order.notes)}</p>
+            </div>
+            ` : ''}
+        </div>
+        `;
+    }).join('');
+}
+
+function renderProduction(orders) {
+    const container = document.getElementById('production-content');
+    const noProduction = document.getElementById('no-production');
+    const dateLabel = document.getElementById('print-date-label');
+
+    const dateFilter = document.getElementById('filter-date').value;
+    const d = new Date(dateFilter + 'T00:00:00');
+    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const dateStr = d.toLocaleDateString('ca-ES', dateOptions);
+    dateLabel.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+
+    // Aggregate products
+    const products = {};
+    orders.forEach(order => {
+        if (order.status === 'Recollida') return; // already picked up, skip
+        order.items.forEach(item => {
+            const key = item.name + ' (' + item.variant + ')';
+            if (!products[key]) {
+                products[key] = { name: item.name, variant: item.variant, quantity: 0, fullKey: key };
+            }
+            products[key].quantity += item.quantity;
+        });
+    });
+
+    const productList = Object.values(products).sort((a, b) => b.quantity - a.quantity);
+
+    if (productList.length === 0) {
+        container.innerHTML = '';
+        noProduction.classList.remove('hidden');
+        return;
+    }
+    noProduction.classList.add('hidden');
+
+    // Group by category
+    const grouped = {};
+    productList.forEach(p => {
+        let cat = 'Altres';
+        for (const [category, items] of Object.entries(CATEGORIES)) {
+            if (category === 'Altres') continue;
+            if (items.includes(p.name)) { cat = category; break; }
+        }
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(p);
+    });
+
+    const catOrder = ['Pastissos', 'Coques', 'Brioixeria', 'Pa', 'Altres'];
+
+    container.innerHTML = catOrder
+        .filter(cat => grouped[cat] && grouped[cat].length > 0)
+        .map(cat => `
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gray-50 px-5 py-3 border-b border-gray-200">
+                    <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide">${cat}</h3>
+                </div>
+                <table class="w-full">
+                    <tbody class="divide-y divide-gray-50">
+                        ${grouped[cat].map(p => `
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-5 py-3">
+                                    <span class="text-sm font-medium text-gray-900">${p.name}</span>
+                                    <span class="text-xs text-gray-400 ml-1">(${p.variant})</span>
+                                </td>
+                                <td class="px-5 py-3 text-right">
+                                    <span class="inline-flex items-center justify-center min-w-[3rem] px-3 py-1.5 rounded-lg bg-burgundy-50 text-burgundy-900 text-lg font-bold">
+                                        ${p.quantity}
+                                    </span>
+                                    <span class="text-xs text-gray-500 ml-1">ut.</span>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `).join('');
+
+    // Grand total
+    const grandTotal = productList.reduce((s, p) => s + p.quantity, 0);
+    container.innerHTML += `
+        <div class="bg-burgundy-900 rounded-xl p-5 text-white text-center shadow-sm">
+            <p class="text-sm font-medium text-burgundy-200 uppercase tracking-wide">Total productes a preparar</p>
+            <p class="text-4xl font-bold mt-1">${grandTotal}</p>
+            <p class="text-xs text-burgundy-300 mt-1">${productList.length} productes diferents</p>
+        </div>
+    `;
+}
+
+// --- Actions ---
+function cycleStatus(orderId) {
+    const orders = loadOrders();
+    const order = orders.find(o => o.id === orderId);
+    if (!order) return;
+    const idx = STATUSES.indexOf(order.status);
+    order.status = STATUSES[(idx + 1) % STATUSES.length];
+    saveOrders(orders);
+    renderDashboard();
+    showToast(`Comanda ${orderId}: ${order.status}`, 'success');
+}
+
+function toggleDetail(id) {
+    const el = document.getElementById(id);
+    const icon = document.getElementById('icon-' + id);
+    if (el) {
+        el.classList.toggle('open');
+        if (icon) icon.classList.toggle('open');
+    }
+}
+
+function printProduction() {
+    window.print();
+}
+
+function exportCSV() {
+    const orders = getFilteredOrders();
+    if (orders.length === 0) {
+        showToast('No hi ha comandes per exportar', 'error');
+        return;
+    }
+    const BOM = '\uFEFF';
+    const headers = ['Referència', 'Client', 'Telèfon', 'Email', 'Botiga', 'Data recollida', 'Franja', 'Productes', 'Total (EUR)', 'Estat', 'Notes', 'Creada'];
+    const rows = orders.map(o => [
+        o.id,
+        o.customerName,
+        o.customerPhone,
+        o.customerEmail || '',
+        o.pickupLocation,
+        o.pickupDate,
+        o.pickupSlot,
+        o.items.map(i => `${i.quantity}x ${i.name} (${i.variant})`).join(' | '),
+        getOrderTotal(o).toFixed(2),
+        o.status,
+        o.notes || '',
+        o.createdAt,
+    ]);
+
+    const csvContent = BOM + [headers, ...rows].map(row =>
+        row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(';')
+    ).join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `comandes_${document.getElementById('filter-date').value}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('CSV exportat correctament', 'success');
+}
+
+// --- Toast ---
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const colors = {
+        success: 'bg-green-600',
+        error: 'bg-red-600',
+        info: 'bg-gray-800',
+    };
+    const toast = document.createElement('div');
+    toast.className = `toast-enter ${colors[type] || colors.info} text-white px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium max-w-xs`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-exit');
+        setTimeout(() => toast.remove(), 300);
+    }, 2500);
+}
+
+// --- Auto refresh ---
+setInterval(() => {
+    if (localStorage.getItem(AUTH_KEY) !== 'true') return;
+    const orders = loadOrders();
+    if (orders.length > lastOrderCount) {
+        const diff = orders.length - lastOrderCount;
+        showToast(`${diff} nova${diff > 1 ? 'es' : ''} comanda${diff > 1 ? 'es' : ''}!`, 'info');
+        playNotificationSound();
+    }
+    lastOrderCount = orders.length;
+    renderDashboard();
+}, 30000);
+
+// --- Util ---
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+</body>
+</html>
