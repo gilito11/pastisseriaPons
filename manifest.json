@@ -1,11 +1,11 @@
 {
-  "name": "Pastisseria Pons - Comanda Online",
-  "short_name": "Pons Comanda",
-  "description": "Sistema de comandes online de Pastisseria Pons - Des de 1958",
+  "name": "Casa Pons - Comanda Online",
+  "short_name": "Casa Pons",
+  "description": "Sistema de comandes online de Casa Pons - Forners i Pastissers des de 1941",
   "start_url": "/comanda.html",
   "display": "standalone",
-  "background_color": "#FFF8E7",
-  "theme_color": "#722F37",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1A5BA0",
   "icons": [
     {
       "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>",

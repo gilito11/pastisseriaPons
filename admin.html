@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pastisseria Pons - Panell de Gestió</title>
+    <title>Casa Pons - Panell de Gestió</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
@@ -12,17 +12,17 @@
                 extend: {
                     colors: {
                         burgundy: {
-                            50: '#fdf2f3',
-                            100: '#fce7e9',
-                            200: '#f9d0d4',
-                            300: '#f4a9b0',
-                            400: '#ec7a85',
-                            500: '#df4d5e',
-                            600: '#c92d44',
-                            700: '#a82238',
-                            800: '#8c1f33',
-                            900: '#722F37',
-                            950: '#420c16',
+                            50: '#E8F0FA',
+                            100: '#D1E1F5',
+                            200: '#A3C3EB',
+                            300: '#75A5E1',
+                            400: '#4787D7',
+                            500: '#2E86DE',
+                            600: '#2474C4',
+                            700: '#1A5BA0',
+                            800: '#154A82',
+                            900: '#1A5BA0',
+                            950: '#0D2F5E',
                         }
                     },
                     fontFamily: {
@@ -56,12 +56,12 @@
         .status-badge:hover { transform: scale(1.05); filter: brightness(0.95); }
         .status-badge:active { transform: scale(0.97); }
         .order-row:hover { background-color: #f9fafb; }
-        .tab-active { border-bottom: 3px solid #722F37; color: #722F37; font-weight: 600; }
+        .tab-active { border-bottom: 3px solid #1A5BA0; color: #1A5BA0; font-weight: 600; }
         .tab-inactive { border-bottom: 3px solid transparent; color: #6b7280; }
         .tab-inactive:hover { color: #374151; border-bottom-color: #d1d5db; }
         input[type="password"]::-ms-reveal { display: none; }
-        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #722F37; transition: all 0.15s; }
-        .pin-dot.filled { background-color: #722F37; }
+        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #1A5BA0; transition: all 0.15s; }
+        .pin-dot.filled { background-color: #1A5BA0; }
         .expand-icon { transition: transform 0.2s ease; }
         .expand-icon.open { transform: rotate(180deg); }
         .detail-row { overflow: hidden; transition: max-height 0.25s ease; max-height: 0; }
@@ -84,7 +84,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
             </div>
-            <h1 class="text-xl font-bold text-gray-900">Pastisseria Pons</h1>
+            <h1 class="text-xl font-bold text-gray-900">Casa Pons</h1>
             <p class="text-gray-500 text-sm mt-1">Panell de Gestió</p>
         </div>
         <div class="mb-6">
@@ -100,7 +100,7 @@
                    placeholder="----" autofocus>
             <p id="pin-error" class="text-red-500 text-sm text-center mt-2 hidden">PIN incorrecte</p>
         </div>
-        <button onclick="attemptLogin()" class="w-full bg-burgundy-900 text-white py-3 rounded-xl font-semibold hover:bg-burgundy-800 transition-colors">
+        <button onclick="attemptLogin()" class="w-full bg-burgundy-900 text-white py-3 rounded-xl font-semibold hover:bg-burgundy-500 transition-colors">
             Accedir
         </button>
     </div>
@@ -119,7 +119,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-lg font-bold text-gray-900 leading-tight">Pastisseria Pons</h1>
+                        <h1 class="text-lg font-bold text-gray-900 leading-tight">Casa Pons</h1>
                         <p class="text-xs text-gray-500">Panell de Gestió</p>
                     </div>
                 </div>
@@ -136,7 +136,7 @@
                         </svg>
                     </button>
 
-                    <button onclick="logout()" class="text-sm text-burgundy-900 hover:text-burgundy-800 font-medium bg-burgundy-50 px-3 py-1.5 rounded-lg hover:bg-burgundy-100 transition-colors">
+                    <button onclick="logout()" class="text-sm text-burgundy-900 hover:text-burgundy-700 font-medium bg-burgundy-50 px-3 py-1.5 rounded-lg hover:bg-burgundy-100 transition-colors">
                         Tancar sessió
                     </button>
                 </div>
@@ -237,12 +237,12 @@
         <div id="panel-production" class="hidden">
             <div id="print-production">
                 <div class="print-header hidden text-center">
-                    <h2 class="text-xl font-bold">Pastisseria Pons - Resum de Producció</h2>
+                    <h2 class="text-xl font-bold">Casa Pons - Resum de Producció</h2>
                     <p id="print-date-label" class="text-sm text-gray-600"></p>
                 </div>
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <h2 class="text-xl font-bold text-gray-900">Resum de Producció</h2>
-                    <button onclick="printProduction()" class="inline-flex items-center gap-2 bg-burgundy-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-burgundy-800 transition-colors">
+                    <button onclick="printProduction()" class="inline-flex items-center gap-2 bg-burgundy-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-burgundy-500 transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                         </svg>
@@ -593,7 +593,7 @@ function renderOrdersTable(orders) {
         const total = getOrderTotal(order);
         const sc = STATUS_COLORS[order.status];
         const phoneClean = formatPhone(order.customerPhone);
-        const waLink = `https://wa.me/34${phoneClean}?text=${encodeURIComponent('Hola ' + order.customerName.split(' ')[0] + ', la seva comanda ' + order.id + ' de Pastisseria Pons està preparada per recollir. Gràcies!')}`;
+        const waLink = `https://wa.me/34${phoneClean}?text=${encodeURIComponent('Hola ' + order.customerName.split(' ')[0] + ', la seva comanda ' + order.id + ' de Casa Pons està preparada per recollir. Gràcies!')}`;
 
         return `
         <tr class="order-row">
@@ -671,7 +671,7 @@ function renderOrdersMobile(orders) {
         const total = getOrderTotal(order);
         const sc = STATUS_COLORS[order.status];
         const phoneClean = formatPhone(order.customerPhone);
-        const waLink = `https://wa.me/34${phoneClean}?text=${encodeURIComponent('Hola ' + order.customerName.split(' ')[0] + ', la seva comanda ' + order.id + ' de Pastisseria Pons està preparada per recollir. Gràcies!')}`;
+        const waLink = `https://wa.me/34${phoneClean}?text=${encodeURIComponent('Hola ' + order.customerName.split(' ')[0] + ', la seva comanda ' + order.id + ' de Casa Pons està preparada per recollir. Gràcies!')}`;
 
         return `
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
@@ -798,9 +798,9 @@ function renderProduction(orders) {
     const grandTotal = productList.reduce((s, p) => s + p.quantity, 0);
     container.innerHTML += `
         <div class="bg-burgundy-900 rounded-xl p-5 text-white text-center shadow-sm">
-            <p class="text-sm font-medium text-burgundy-200 uppercase tracking-wide">Total productes a preparar</p>
+            <p class="text-sm font-medium text-burgundy-100 uppercase tracking-wide">Total productes a preparar</p>
             <p class="text-4xl font-bold mt-1">${grandTotal}</p>
-            <p class="text-xs text-burgundy-300 mt-1">${productList.length} productes diferents</p>
+            <p class="text-xs text-burgundy-200 mt-1">${productList.length} productes diferents</p>
         </div>
     `;
 }

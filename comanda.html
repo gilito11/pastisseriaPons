@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Comanda Online — Pastisseria Pons</title>
+    <title>Comanda Online — Casa Pons</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +13,10 @@
             theme: {
                 extend: {
                     colors: {
-                        burgundy: '#722F37',
-                        cream: '#FFF8E7',
-                        gold: '#C5A55A',
-                        brown: '#3E2723',
+                        burgundy: '#1A5BA0',
+                        cream: '#F5F7FA',
+                        gold: '#2E86DE',
+                        brown: '#0D2F5E',
                     },
                     fontFamily: {
                         display: ['Playfair Display', 'serif'],
@@ -70,7 +70,7 @@
         }
 
         input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(18%) sepia(60%) saturate(1200%) hue-rotate(330deg);
+            filter: invert(27%) sepia(80%) saturate(1500%) hue-rotate(200deg);
             cursor: pointer;
         }
 
@@ -94,11 +94,11 @@
         }
 
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #FFF8E7; }
-        ::-webkit-scrollbar-thumb { background: #C5A55A; border-radius: 3px; }
+        ::-webkit-scrollbar-track { background: #F5F7FA; }
+        ::-webkit-scrollbar-thumb { background: #2E86DE; border-radius: 3px; }
     </style>
 </head>
-<body class="bg-cream min-h-screen flex flex-col">
+<body class="bg-white min-h-screen flex flex-col">
 
     <!-- Header -->
     <header class="bg-burgundy text-cream sticky top-0 z-50 shadow-lg">
@@ -108,8 +108,8 @@
                 <span class="text-sm font-body">Tornar</span>
             </a>
             <div class="text-center">
-                <h1 class="font-display text-lg font-bold leading-tight">Pastisseria Pons</h1>
-                <p class="text-xs text-gold font-body tracking-wide">Des de 1951 · Lleida</p>
+                <h1 class="font-display text-lg font-bold leading-tight">Casa Pons</h1>
+                <p class="text-xs text-gold font-body tracking-wide">Des de 1941 · Lleida</p>
             </div>
             <button id="cartBtn" onclick="toggleCart()" class="relative p-2 -mr-1" aria-label="Cistella">
                 <svg class="w-7 h-7 text-cream" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -498,7 +498,7 @@
                 <div class="flex-1 min-w-0">
                     <div class="flex items-start gap-1">
                         <h4 class="font-bold text-brown text-sm leading-tight">${p.name}</h4>
-                        ${p.seasonal ? '<span class="shrink-0 bg-gold/20 text-gold text-[10px] font-bold px-1.5 py-0.5 rounded-full">TEMPORADA</span>' : ''}
+                        ${p.seasonal ? '<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background:#5DADE233;color:#5DADE2">TEMPORADA</span>' : ''}
                     </div>
                     ${p.desc ? `<p class="text-brown/50 text-xs">${p.desc}</p>` : ''}
                     <p class="font-display font-bold ${p.custom ? 'text-gold' : 'text-burgundy'} text-base mt-0.5">${priceText}</p>
@@ -954,7 +954,7 @@
         const dateObj = new Date(date + 'T00:00:00');
         const dateStr = String(dateObj.getDate()).padStart(2, '0') + '/' + String(dateObj.getMonth() + 1).padStart(2, '0') + '/' + dateObj.getFullYear();
 
-        let msg = `*NOVA COMANDA — Pastisseria Pons*\n`;
+        let msg = `*NOVA COMANDA — Casa Pons*\n`;
         msg += `Ref: ${ref}\n\n`;
         msg += `*Productes:*\n`;
         items.forEach(item => {
