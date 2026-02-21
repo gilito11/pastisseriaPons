@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codis QR - Casa Pons</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        royal: {
+                            50: '#EBF2FA',
+                            100: '#D6E4F5',
+                            200: '#ADC9EB',
+                            300: '#5DADE2',
+                            400: '#2E86DE',
+                            500: '#1A5BA0',
+                            600: '#154A82',
+                            700: '#0D2F5E',
+                            800: '#0A2347',
+                            900: '#071A35',
+                        },
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        sans: ['Lato', 'Helvetica Neue', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- QRCode.js -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <style>
+        @media print {
+            body {
+                background: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .qr-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border: 2px solid #1A5BA0 !important;
+                box-shadow: none !important;
+                margin-bottom: 1rem;
+            }
+            .qr-grid {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 1rem !important;
+            }
+            .featured-card {
+                grid-column: 1 / -1 !important;
+                page-break-after: always;
+            }
+            .featured-card .qr-container {
+                width: 280px !important;
+                height: 280px !important;
+            }
+            .featured-card .qr-container canvas,
+            .featured-card .qr-container img {
+                width: 280px !important;
+                height: 280px !important;
+            }
+            .featured-print-heading {
+                display: block !important;
+                font-size: 2rem;
+                font-weight: 700;
+                text-align: center;
+                color: #1A5BA0;
+                margin-bottom: 0.5rem;
+            }
+            .featured-print-sub {
+                display: block !important;
+                font-size: 1.1rem;
+                text-align: center;
+                color: #333;
+                margin-bottom: 1rem;
+            }
+            .card-shop-info {
+                display: block !important;
+            }
+            .private-badge-print {
+                border: 1px solid #999 !important;
+                color: #666 !important;
+            }
+
+            /* individual print mode */
+            body.print-single .qr-card:not(.print-target) {
+                display: none !important;
+            }
+            body.print-single .featured-section {
+                display: none !important;
+            }
+            body.print-single .qr-grid {
+                display: block !important;
+            }
+            body.print-single .print-target {
+                display: block !important;
+                width: 100% !important;
+                max-width: 500px !important;
+                margin: 2rem auto !important;
+                page-break-after: auto;
+            }
+            body.print-single .print-target .qr-container {
+                width: 250px !important;
+                height: 250px !important;
+                margin: 0 auto;
+            }
+            body.print-single .print-target .qr-container canvas,
+            body.print-single .print-target .qr-container img {
+                width: 250px !important;
+                height: 250px !important;
+            }
+            body.print-single .print-target .card-shop-info {
+                display: block !important;
+            }
+
+            /* When printing featured alone */
+            body.print-featured .qr-grid {
+                display: none !important;
+            }
+            body.print-featured .custom-section {
+                display: none !important;
+            }
+            body.print-featured .featured-section {
+                display: flex !important;
+                justify-content: center;
+                align-items: center;
+                min-height: 90vh;
+            }
+            body.print-featured .featured-card {
+                page-break-after: auto;
+                max-width: 600px;
+                margin: 0 auto;
+                padding: 3rem !important;
+            }
+            body.print-featured .featured-card .qr-container {
+                width: 320px !important;
+                height: 320px !important;
+            }
+            body.print-featured .featured-card .qr-container canvas,
+            body.print-featured .featured-card .qr-container img {
+                width: 320px !important;
+                height: 320px !important;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        .card-shop-info {
+            display: none;
+        }
+
+        /* Pulse animation for featured */
+        @keyframes gentle-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(26, 91, 160, 0.3); }
+            50% { box-shadow: 0 0 0 12px rgba(26, 91, 160, 0); }
+        }
+        .pulse-border {
+            animation: gentle-pulse 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-royal-500 text-white py-6 no-print">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <a href="index.html" class="text-white/70 hover:text-white text-sm transition-colors">&larr; Tornar a la web</a>
+                    <h1 class="font-serif text-3xl md:text-4xl font-bold mt-1">Codis QR &mdash; Casa Pons</h1>
+                    <p class="text-royal-200 mt-1 text-lg">Imprimeix i col&middot;loca a les botigues</p>
+                </div>
+                <div class="hidden md:block text-right">
+                    <p class="font-serif text-xl font-semibold">Casa Pons</p>
+                    <p class="text-royal-200 text-sm">Forners i Pastissers des de 1941</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print All button bar -->
+    <div class="no-print bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <p class="text-gray-600 text-sm">
+                <span class="font-semibold text-royal-500">7 codis QR</span> preparats per imprimir
+            </p>
+            <button onclick="printAll()" class="bg-royal-500 hover:bg-royal-600 text-white px-6 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2 shadow-md">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                Imprimir tots
+            </button>
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+
+        <!-- FEATURED: Comanda Online -->
+        <section class="featured-section mb-12">
+            <div class="featured-card qr-card bg-white rounded-2xl border-4 border-royal-500 shadow-xl p-8 md:p-10 pulse-border max-w-2xl mx-auto">
+                <!-- Print-only headings -->
+                <p class="featured-print-heading font-serif">Casa Pons</p>
+                <p class="featured-print-sub">Forners i Pastissers des de 1941</p>
+
+                <div class="text-center">
+                    <div class="inline-flex items-center gap-2 bg-royal-500 text-white px-4 py-1.5 rounded-full text-sm font-bold mb-4 no-print">
+                        <span class="animate-pulse">&#11044;</span> DESTACAT
+                    </div>
+                    <div class="text-5xl mb-3">&#128722;</div>
+                    <h2 class="font-serif text-2xl md:text-3xl font-bold text-royal-700 mb-2">Comanda Online</h2>
+                    <p class="text-royal-500 font-semibold text-lg mb-6">Escaneja per fer la teva comanda!</p>
+
+                    <div class="flex justify-center mb-6">
+                        <div class="bg-white p-4 rounded-xl border-2 border-royal-100 inline-block">
+                            <div id="qr-featured" class="qr-container" style="width:250px;height:250px;"></div>
+                        </div>
+                    </div>
+
+                    <p class="text-gray-500 text-sm break-all mb-4 font-mono">https://pastisseriapons.pages.dev/comanda.html</p>
+
+                    <div class="flex flex-wrap justify-center gap-3 no-print">
+                        <button onclick="printFeatured()" class="bg-royal-500 hover:bg-royal-600 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            Imprimir aquest QR
+                        </button>
+                        <button onclick="downloadQR('qr-featured', 'comanda-online')" class="bg-white hover:bg-gray-50 text-royal-500 border-2 border-royal-500 px-5 py-2.5 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            Descarregar PNG
+                        </button>
+                    </div>
+
+                    <!-- Print-only shop info -->
+                    <div class="card-shop-info mt-6 pt-4 border-t border-gray-200 text-center">
+                        <p class="text-gray-600 text-sm font-semibold">Casa Pons &mdash; Forners i Pastissers des de 1941</p>
+                        <p class="text-gray-500 text-xs mt-1">Av. Pr&iacute;ncep de Viana 75 &bull; Av. Prat de la Riba 91 &bull; Lleida</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Separator -->
+        <div class="flex items-center gap-4 mb-8 no-print">
+            <div class="flex-1 h-px bg-gray-300"></div>
+            <span class="text-gray-400 font-semibold text-sm uppercase tracking-wider">Tots els codis QR</span>
+            <div class="flex-1 h-px bg-gray-300"></div>
+        </div>
+
+        <!-- QR Grid -->
+        <div class="qr-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16" id="qr-grid">
+            <!-- Cards will be generated by JS -->
+        </div>
+
+        <!-- Custom QR Generator -->
+        <section class="custom-section bg-white rounded-2xl border-2 border-gray-200 shadow-md p-8 mb-12 no-print">
+            <h2 class="font-serif text-2xl font-bold text-royal-700 mb-2">Genera un codi QR personalitzat</h2>
+            <p class="text-gray-500 mb-6">Introdueix qualsevol URL per crear un codi QR</p>
+
+            <div class="flex flex-col sm:flex-row gap-3 mb-6">
+                <input type="url" id="custom-url" placeholder="https://exemple.com" class="flex-1 border-2 border-gray-300 rounded-lg px-4 py-3 text-lg focus:border-royal-500 focus:outline-none transition-colors">
+                <button onclick="generateCustomQR()" class="bg-royal-500 hover:bg-royal-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors whitespace-nowrap">
+                    Generar QR
+                </button>
+            </div>
+
+            <div id="custom-qr-result" class="hidden text-center">
+                <div class="bg-gray-50 rounded-xl p-6 inline-block border border-gray-200">
+                    <div id="qr-custom" class="qr-container" style="width:200px;height:200px;"></div>
+                </div>
+                <div class="mt-4 flex flex-wrap justify-center gap-3">
+                    <button onclick="downloadQR('qr-custom', 'qr-personalitzat')" class="bg-white hover:bg-gray-50 text-royal-500 border-2 border-royal-500 px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Descarregar PNG
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-royal-700 text-white py-6 no-print">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="font-serif text-lg font-semibold">Casa Pons</p>
+            <p class="text-royal-200 text-sm mt-1">Forners i Pastissers des de 1941</p>
+            <p class="text-royal-300 text-xs mt-3">&copy; 2025 Casa Pons &mdash; Tots els drets reservats</p>
+        </div>
+    </footer>
+
+    <script>
+    // QR Code configurations
+    const qrCodes = [
+        {
+            id: 'web',
+            icon: '&#127760;',
+            title: 'P&agrave;gina web',
+            label: 'Visita la nostra web',
+            url: 'https://pastisseriapons.pages.dev',
+            private: false,
+        },
+        {
+            id: 'whatsapp',
+            icon: '&#128172;',
+            title: 'WhatsApp',
+            label: 'Escriu-nos per WhatsApp',
+            url: 'https://wa.me/34973232838?text=Hola!%20Voldria%20fer%20una%20comanda',
+            private: false,
+        },
+        {
+            id: 'instagram',
+            icon: '&#128248;',
+            title: 'Instagram',
+            label: 'Segueix-nos a Instagram',
+            url: 'https://instagram.com/pastisseriapons1958',
+            private: false,
+        },
+        {
+            id: 'maps-princep',
+            icon: '&#128205;',
+            title: 'Botiga Pr&iacute;ncep de Viana',
+            label: 'Botiga Pr&iacute;ncep de Viana',
+            url: 'https://maps.google.com/?q=Av+Princep+de+Viana+75,+Lleida',
+            address: 'Av. Pr&iacute;ncep de Viana, 75 &mdash; Lleida',
+            private: false,
+        },
+        {
+            id: 'maps-prat',
+            icon: '&#128205;',
+            title: 'Botiga Prat de la Riba',
+            label: 'Botiga Prat de la Riba',
+            url: 'https://maps.google.com/?q=Av+Prat+de+la+Riba+91,+Lleida',
+            address: 'Av. Prat de la Riba, 91 &mdash; Lleida',
+            private: false,
+        },
+        {
+            id: 'admin',
+            icon: '&#128274;',
+            title: 'Panell Admin',
+            label: 'Panell de gesti&oacute; (privat)',
+            url: 'https://pastisseriapons.pages.dev/admin.html',
+            private: true,
+        },
+    ];
+
+    // Generate featured QR
+    function initFeaturedQR() {
+        const container = document.getElementById('qr-featured');
+        new QRCode(container, {
+            text: 'https://pastisseriapons.pages.dev/comanda.html',
+            width: 250,
+            height: 250,
+            colorDark: '#0D2F5E',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.H,
+        });
+    }
+
+    // Generate grid cards
+    function initGridCards() {
+        const grid = document.getElementById('qr-grid');
+        qrCodes.forEach((qr, index) => {
+            const card = document.createElement('div');
+            card.className = 'qr-card bg-white rounded-xl border-2 border-royal-200 shadow-md hover:shadow-lg hover:border-royal-400 transition-all p-6 text-center';
+            card.setAttribute('data-index', index);
+
+            const privateBadge = qr.private
+                ? '<span class="inline-block bg-gray-100 text-gray-600 border border-gray-300 px-3 py-0.5 rounded-full text-xs font-bold mb-3 private-badge-print">&#128274; Privat</span><br>'
+                : '';
+
+            const addressLine = qr.address
+                ? `<p class="text-gray-400 text-xs mt-1">${qr.address}</p>`
+                : '';
+
+            card.innerHTML = `
+                ${privateBadge}
+                <div class="text-4xl mb-3">${qr.icon}</div>
+                <h3 class="font-serif text-lg font-bold text-royal-700 mb-1">${qr.title}</h3>
+                <p class="text-royal-500 text-sm font-medium mb-4">${qr.label}</p>
+                <div class="flex justify-center mb-4">
+                    <div class="bg-white p-3 rounded-lg border border-gray-100 inline-block">
+                        <div id="qr-${qr.id}" class="qr-container" style="width:180px;height:180px;"></div>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-xs break-all font-mono mb-4 px-2">${qr.url}</p>
+                ${addressLine}
+                <div class="flex flex-wrap justify-center gap-2 no-print mt-3">
+                    <button onclick="printSingle(${index})" class="text-royal-500 hover:bg-royal-50 border border-royal-300 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        Imprimir
+                    </button>
+                    <button onclick="downloadQR('qr-${qr.id}', '${qr.id}')" class="text-gray-500 hover:bg-gray-50 border border-gray-300 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        PNG
+                    </button>
+                </div>
+                <div class="card-shop-info mt-4 pt-3 border-t border-gray-200 text-center">
+                    <p class="text-gray-600 text-xs font-semibold">Casa Pons &mdash; Forners i Pastissers des de 1941</p>
+                    <p class="text-gray-500 text-xs mt-0.5">Av. Pr&iacute;ncep de Viana 75 &bull; Av. Prat de la Riba 91 &bull; Lleida</p>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // Generate QR codes after cards are in DOM
+        qrCodes.forEach(qr => {
+            const container = document.getElementById(`qr-${qr.id}`);
+            if (container) {
+                new QRCode(container, {
+                    text: qr.url,
+                    width: 180,
+                    height: 180,
+                    colorDark: '#0D2F5E',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.H,
+                });
+            }
+        });
+    }
+
+    // Print all QRs
+    function printAll() {
+        document.body.classList.remove('print-single', 'print-featured');
+        document.querySelectorAll('.qr-card').forEach(c => c.classList.remove('print-target'));
+        window.print();
+    }
+
+    // Print featured QR only
+    function printFeatured() {
+        document.body.classList.remove('print-single');
+        document.body.classList.add('print-featured');
+        document.querySelectorAll('.qr-card').forEach(c => c.classList.remove('print-target'));
+        window.print();
+        document.body.classList.remove('print-featured');
+    }
+
+    // Print a single card by index
+    function printSingle(index) {
+        document.body.classList.remove('print-featured');
+        document.body.classList.add('print-single');
+        document.querySelectorAll('.qr-card').forEach(c => c.classList.remove('print-target'));
+        const card = document.querySelector(`.qr-grid .qr-card[data-index="${index}"]`);
+        if (card) {
+            card.classList.add('print-target');
+        }
+        window.print();
+        document.body.classList.remove('print-single');
+        document.querySelectorAll('.qr-card').forEach(c => c.classList.remove('print-target'));
+    }
+
+    // Download QR as PNG
+    function downloadQR(containerId, filename) {
+        const container = document.getElementById(containerId);
+        // QRCode.js generates a canvas and/or an img
+        const canvas = container.querySelector('canvas');
+        const img = container.querySelector('img');
+
+        let dataURL;
+        if (canvas) {
+            // Create a larger canvas for better print quality
+            const scale = 3;
+            const bigCanvas = document.createElement('canvas');
+            bigCanvas.width = canvas.width * scale;
+            bigCanvas.height = canvas.height * scale;
+            const ctx = bigCanvas.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(canvas, 0, 0, bigCanvas.width, bigCanvas.height);
+            dataURL = bigCanvas.toDataURL('image/png');
+        } else if (img) {
+            // Fallback: draw img onto canvas
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth || 600;
+            c.height = img.naturalHeight || 600;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            dataURL = c.toDataURL('image/png');
+        } else {
+            alert('No s\'ha pogut generar la imatge');
+            return;
+        }
+
+        const link = document.createElement('a');
+        link.download = `qr-casa-pons-${filename}.png`;
+        link.href = dataURL;
+        link.click();
+    }
+
+    // Custom QR generator
+    let customQRInstance = null;
+    function generateCustomQR() {
+        const urlInput = document.getElementById('custom-url');
+        const url = urlInput.value.trim();
+        if (!url) {
+            urlInput.focus();
+            return;
+        }
+
+        // Validate URL
+        try {
+            new URL(url);
+        } catch (e) {
+            alert('Introdueix una URL v\u00e0lida (ex: https://exemple.com)');
+            return;
+        }
+
+        const container = document.getElementById('qr-custom');
+        const resultDiv = document.getElementById('custom-qr-result');
+
+        // Clear previous
+        container.innerHTML = '';
+        if (customQRInstance) {
+            customQRInstance = null;
+        }
+
+        customQRInstance = new QRCode(container, {
+            text: url,
+            width: 200,
+            height: 200,
+            colorDark: '#0D2F5E',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.H,
+        });
+
+        resultDiv.classList.remove('hidden');
+    }
+
+    // Allow Enter key in custom URL input
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('custom-url').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') generateCustomQR();
+        });
+    });
+
+    // Init
+    initFeaturedQR();
+    initGridCards();
+    </script>
+
+</body>
+</html>
